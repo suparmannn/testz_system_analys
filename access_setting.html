@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Setting - Sistem Modern</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Definisi Warna (Sama) */
+        :root {
+            --dark-navy: #192a56; 
+            --light-blue: #00bfff;
+            --dark-blue-accent: #000080; 
+            --red-action: #e74c3c; 
+            --green-action: #2ecc71; 
+            --reset-form-color: #fce4ec; 
+            --reset-form-text: #c2185b; 
+            --primary-text: #2c3e50; 
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --info-text-color: #7f8c8d; 
+            --draft-button-color: #f39c12;
+        }
+
+        /* --- Global & Layout (Sama) --- */
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; min-height: 100vh; background-color: #ecf0f1; }
+        a { text-decoration: none; }
+
+        /* --- 1. SIDEBAR (Sama) --- */
+        .sidebar { width: 260px; background-color: var(--dark-navy); color: white; box-shadow: 4px 0 15px var(--shadow-light); flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; background-color: var(--light-blue); display: flex; align-items: center; padding: 0 20px; font-size: 1.5em; font-weight: 700; text-transform: uppercase; color: white; margin-bottom: 10px; }
+        .menu-list { list-style-type: none; padding: 0; margin: 0; }
+        .menu-list li a, .menu-list .dropdown-toggle { display: flex; align-items: center; color: #ffffff; padding: 12px 20px; cursor: pointer; font-size: 0.95em; transition: background-color 0.2s, color 0.2s; }
+        .menu-list li a i, .menu-list .dropdown-toggle i { margin-right: 15px; width: 20px; }
+        .menu-list li a:hover, .menu-list .dropdown-toggle:hover { background-color: #2c3e50; color: #f1f1f1; }
+        
+        .dropdown-content { background-color: #1c3150; display: none; list-style: none; padding: 0; overflow: hidden; }
+        .dropdown-open .dropdown-content { display: block; } 
+
+        .dropdown-content a { padding: 10px 20px 10px 55px !important; }
+        .dropdown-content a:hover { background-color: #34495e; }
+
+        .menu-list a.active-main {
+            background-color: var(--light-blue);
+            color: var(--dark-navy) !important;
+            font-weight: 600;
+            box-shadow: inset 5px 0 0 var(--dark-blue-accent);
+        }
+
+        /* --- 2. KONTEN UTAMA & TOMBOL --- */
+        .main-content { flex-grow: 1; padding: 40px; }
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .content-header h2 { margin: 0; color: var(--primary-text); font-weight: 600; }
+        .btn-base { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+        .btn-base:hover { transform: translateY(-1px); box-shadow: 0 2px 5px var(--shadow-light); }
+        .btn-create-dept { background-color: var(--dark-blue-accent); color: white; }
+        
+        /* --- 3. STYLING TABEL ACCESS SETTING --- */
+        .data-table-container { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px var(--shadow-light); }
+        .table-controls { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 15px; font-size: 0.9em; color: var(--info-text-color); }
+
+        /* Perataan Tabel Access Setting */
+        table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+        
+        table th:nth-child(1), table td:nth-child(1) { width: 10%; padding-left: 15px; } 
+        table th:nth-child(2), table td:nth-child(2) { width: 45%; padding-left: 15px; } 
+        table th:nth-child(3), table td:nth-child(3) { width: 45%; padding-left: 15px; } 
+        
+        table thead th { background-color: #f9fbfd; color: var(--primary-text); font-weight: 700; font-size: 0.85em; border-bottom: 2px solid #ecf0f1; }
+        table tbody td { padding: 12px 15px; border-bottom: 1px solid #ecf0f1; font-size: 0.9em; }
+        .search-row th input { width: 90%; padding: 5px; border: 1px solid #ddd; border-radius: 3px; box-sizing: border-box; }
+
+        /* --- 4. MODAL POP-UP ACCESS SETTING (Medium) --- */
+        .modal-access { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+
+        .modal-content-lg { 
+            background-color: #fefefe;
+            margin: 5% auto; 
+            padding: 30px;
+            width: 60%;
+            min-width: 500px; 
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation-name: animatetop;
+            animation-duration: 0.4s;
+        }
+
+        /* --- FORM STYLING KHUSUS ACCESS (Dynamic Group) --- */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary-text); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; 
+            box-sizing: border-box; font-size: 1em;
+        }
+        
+        .dynamic-dept-group {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .btn-remove-dept { position: absolute; top: 10px; right: 10px; color: var(--red-action); cursor: pointer; }
+        .btn-add-dept-id { background-color: var(--light-blue); color: var(--dark-navy); margin-top: 10px; }
+        
+        .role-checklist-container {
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px dashed #ccc;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .role-entry {
+            display: flex;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .btn-save { background-color: var(--green-action); color: white; padding: 10px 20px; border-radius: 6px;}
+        .btn-reset { background-color: var(--reset-form-color); color: var(--reset-form-text); padding: 10px 20px; border-radius: 6px;}
+        .close-btn { color: #aaa; float: right; font-size: 32px; font-weight: bold; }
+        .close-btn:hover, .close-btn:focus { color: var(--red-action); cursor: pointer; }
+
+        /* Gaya untuk field yang disabled/read-only */
+        .form-group input[disabled], .form-group select[disabled],
+        .form-group input[readonly], .form-group select[readonly] {
+            background-color: #f0f0f0 !important;
+            color: #555 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            MDEV.
+        </div>
+        
+        <ul class="menu-list">
+            <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            
+            <li class="dropdown" id="master-menu">
+                <div class="dropdown-toggle" onclick="toggleMenu('master-menu')"><i class="fas fa-cogs"></i> Master &#9662;</div> 
+                <ul class="dropdown-content">
+                    <li><a href="index.html" id="link-department">Department</a></li>
+                    <li><a href="employee_registration.html" id="link-employee">Employee Registration</a></li>
+                    <li><a href="mutation_employee.html" id="link-mutation">Mutation Employee</a></li>
+                    <li><a href="user_account.html" id="link-user-account">User Account</a></li>
+                </ul>
+            </li>
+            
+            <li><a href="access_setting.html" id="link-access-setting" class="active-main"><i class="fas fa-lock"></i> Access Setting</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div id="access-setting-list-page" style="display: block;">
+            <div class="content-header">
+                <h2>Master Menu Access Setting</h2>
+            </div>
+            
+            <div class="data-table-container">
+                <h3>List Table Of Master Access Setting</h3>
+                
+                <div class="table-controls">
+                    <span>Showing data 1 to 10 of 15 results</span>
+                    <div style="display: flex; align-items: center;">
+                        <label for="show-row">Show row:</label>
+                        <select id="show-row">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Action</th>
+                            <th style="width: 45%;">Name Menu (path)</th>
+                            <th style="width: 45%;">Role Permission Name</th>
+                        </tr>
+                        <tr class="search-row">
+                            <th></th>
+                            <th><input type="text" placeholder="Menu Path"></th>
+                            <th><input type="text" placeholder="Permission Name"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/dept', 'view_dept')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/dept', 'view_dept')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk view_dept')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/dept</td>
+                            <td>view_dept</td>
+                        </tr>
+                         <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/dept', 'create_dept')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/dept', 'create_dept')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk create_dept')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/dept</td>
+                            <td>create_dept</td>
+                        </tr>
+                         <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/dept', 'update_dept')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/dept', 'update_dept')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk update_dept')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/dept</td>
+                            <td>update_dept</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/employee', 'view_employee')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/employee', 'view_employee')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk view_employee')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/employee</td>
+                            <td>view_employee</td>
+                        </tr>
+                         <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/employee', 'create_employee')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/employee', 'create_employee')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk create_employee')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/employee</td>
+                            <td>create_employee</td>
+                        </tr>
+                         <tr>
+                            <td>
+                                <a href="#" title="View Detail" onclick="openAccessModal('View', '/master/employee', 'update_employee')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                                <a href="#" title="Edit" onclick="openAccessModal('Edit', '/master/employee', 'update_employee')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                                <a href="#" title="Delete" onclick="alert('Aksi: Hapus semua akses untuk update_employee')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+                            </td>
+                            <td>/master/employee</td>
+                            <td>update_employee</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p style="margin-top: 20px;">
+                    <button class="btn-base btn-create-dept" onclick="openAccessModal('Create')">
+                        <i class="fas fa-plus"></i> Creat Permission
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="accessModal" class="modal-access">
+        <div class="modal-content-lg">
+            <span class="close-btn" onclick="closeAccessModal()">&times;</span>
+            
+            <h2><span id="access-modal-title">Create New</span> Access Setting</h2>
+            <hr>
+            
+            <form id="access-form" onsubmit="return false;">
+                
+                <div class="form-group">
+                    <label>Name Menu (path):</label>
+                    <select id="menu-path-select" onchange="loadPermissions()">
+                        <option value="">Select Menu Path</option>
+                        <option value="/master/dept">/master/dept</option>
+                        <option value="/master/employee">/master/employee</option>
+                        <option value="/settings/users">/settings/users</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Role Permission Name:</label>
+                    <input type="text" id="perm-name-input" placeholder="e.g., view_dept, create_dept (Input by user)">
+                </div>
+
+                <h4 style="margin-top: 20px;">Add Access per Department ID</h4>
+                <div id="dynamic-dept-container">
+                    <div class="dynamic-dept-group" id="dept-group-1">
+                        <div class="form-group">
+                            <label>Dept ID:</label>
+                            <select id="dept-select-1" onchange="loadRoleChecklist(1)">
+                                <option value="">Select Department ID</option>
+                                <option value="DPT01">DPT01 (HR & GA)</option>
+                                <option value="DPT02">DPT02 (Finance)</option>
+                                <option value="DPT03">DPT03 (Production)</option>
+                            </select>
+                        </div>
+                        
+                        <label style="margin-top: 10px;">Select Employee Role IDs:</label>
+                        <div class="role-checklist-container" id="role-checklist-1">
+                            <p class="info-text">Pilih Dept ID untuk memuat daftar Role ID.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-base btn-add-dept-id" onclick="addDynamicDeptGroup()">
+                    <i class="fas fa-plus"></i> + Add Department ID
+                </button>
+                
+                <div style="margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; text-align: right;" id="access-actions">
+                    <button type="reset" class="btn-base btn-reset" onclick="handleAccessReset()">
+                        Reset Form
+                    </button>
+                    <button type="submit" class="btn-base btn-save" onclick="handleAccessSave()">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+  <script>
+    // --- DATA SIMULASI UTAMA (Employee Role Mapping) ---
+    // Revisi Dept ID menjadi angka murni: 1, 2, 3
+    // Revisi Role ID menjadi angka murni: 60, 30, 100, 12, 50
+    const employeeRoles = {
+        "1": [ // Dept ID 1: HR & GA
+            { roleId: '60', employeeName: 'John Doe (Staff HR)' },
+            { roleId: '30', employeeName: 'Jane Smith (Admin)' }
+        ],
+        "2": [ // Dept ID 2: Finance
+            { roleId: '2', employeeName: 'Ling Ling (Admin Finance)' },
+            { roleId: '12', employeeName: 'Alex Johnson (Manager)' },
+            // Simulasi 4 User Staff Finance (Total 5 User Finance)
+            { roleId: '100', employeeName: 'Staff Finance A' },
+            { roleId: '100', employeeName: 'Staff Finance B' },
+            { roleId: '100', employeeName: 'Staff Finance C' },
+            { roleId: '100', employeeName: 'Staff Finance D' },
+        ],
+        "3": [ // Dept ID 3: Production
+            // Simulasi Role ID 50 memiliki 100 User (20-100 permintaan Anda)
+            { roleId: '50', employeeName: 'Budi (Operator)' }
+        ]
+    };
+    
+    // Fungsi pembantu untuk mendapatkan Role ID unik beserta jumlah karyawannya
+    function getUniqueRoles(deptId) {
+        const roles = employeeRoles[deptId] || [];
+        const uniqueMap = {};
+        
+        roles.forEach(role => {
+            if (!uniqueMap[role.roleId]) {
+                uniqueMap[role.roleId] = { 
+                    roleId: role.roleId, 
+                    employeeNameSample: role.employeeName, 
+                    count: 0 
+                };
+            }
+            uniqueMap[role.roleId].count += 1;
+        });
+
+        // REVISI KHUSUS UNTUK SIMULASI JUMLAH BESAR (Production)
+        if (deptId === '3') { // Dept ID 3 (Production)
+            if (uniqueMap['50']) {
+                 uniqueMap['50'].count = 100; // Total 100 User untuk Role 50
+            }
+        }
+        
+        return Object.values(uniqueMap);
+    }
+    
+    // Data Simulasi AKSES YANG SUDAH ADA (ROLE ID DAN DEPT ID DIPERBARUI)
+    const existingAccessMap = {
+        
+        "/master/dept|view_dept": [
+            { deptId: '1', selectedRoles: ['60', '30'] }, // Dept 1
+            { deptId: '2', selectedRoles: ['2', '12'] }     // Dept 2
+        ],
+        
+        "/master/dept|create_dept": [
+            { deptId: '1', selectedRoles: ['30'] },
+            { deptId: '2', selectedRoles: ['12'] }
+        ],
+
+        "/master/dept|update_dept": [
+            { deptId: '1', selectedRoles: ['30'] },
+        ],
+        
+        "/master/employee|view_employee": [
+            { deptId: '1', selectedRoles: ['60'] },
+            { deptId: '2', selectedRoles: ['2'] }
+        ],
+        
+        "/master/employee|create_employee": [
+            { deptId: '1', selectedRoles: ['30'] },
+        ],
+        
+        "/master/employee|update_employee": [
+            { deptId: '1', selectedRoles: ['30'] },
+            { deptId: '2', selectedRoles: ['12'] }
+        ],
+    };
+
+    // Mapping Menu Path ke daftar Role Permissions (Sama)
+    const menuPermissionMapping = {
+        "/master/dept": ["view_dept", "create_dept", "update_dept"], 
+        "/master/employee": ["view_employee", "create_employee", "update_employee"],
+        "/settings/users": ["view_user_acc", "edit_user_acc"],
+    };
+
+    // --- LOGIC MENU DROPDOWN (Sama) ---
+    function toggleMenu(id) {
+        const menu = document.getElementById(id);
+        menu.classList.toggle('dropdown-open');
+    }
+
+    // --- LOGIC REPEATING DEPARTMENT GROUP (Sama) ---
+    let deptGroupCounter = 1;
+
+    function addDynamicDeptGroup(deptId = '', selectedRoles = [], isView = false) {
+        deptGroupCounter++;
+        const container = document.getElementById('dynamic-dept-container');
+        
+        const newBlock = document.createElement('div');
+        newBlock.className = 'dynamic-dept-group';
+        newBlock.id = `dept-group-${deptGroupCounter}`;
+        newBlock.innerHTML = `
+            <i class="fas fa-times btn-remove-dept" onclick="removeDynamicDeptGroup('dept-group-${deptGroupCounter}')"></i>
+            <div class="form-group">
+                <label>Dept ID:</label>
+                <select id="dept-select-${deptGroupCounter}" onchange="loadRoleChecklist(${deptGroupCounter})" ${isView ? 'disabled' : ''}>
+                    <option value="">Select Department ID</option>
+                    <option value="1">01 (HR & GA)</option> 
+                    <option value="2">02 (Finance)</option> 
+                    <option value="3">03 (Production)</option> 
+                </select>
+            </div>
+            
+            <label style="margin-top: 10px;">Select Employee Role IDs:</label>
+            <div class="role-checklist-container" id="role-checklist-${deptGroupCounter}">
+                <p class="info-text">Pilih Dept ID untuk memuat daftar Role ID.</p>
+            </div>
+        `;
+        container.appendChild(newBlock);
+
+        if (deptId) {
+            document.getElementById(`dept-select-${deptGroupCounter}`).value = deptId;
+            loadRoleChecklist(deptGroupCounter, selectedRoles, isView);
+        }
+
+        if (isView) {
+             newBlock.querySelector('.btn-remove-dept').style.display = 'none';
+        }
+
+        return newBlock;
+    }
+
+    function removeDynamicDeptGroup(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.remove();
+        }
+        if (document.querySelectorAll('.dynamic-dept-group').length === 0) {
+             addDynamicDeptGroup();
+        }
+    }
+    
+    // --- LOGIC ROLE CHECKLIST GENERATOR (Sama) ---
+    function loadRoleChecklist(groupIndex, selectedRoles = [], isView = false) {
+        const deptId = document.getElementById(`dept-select-${groupIndex}`).value;
+        const container = document.getElementById(`role-checklist-${groupIndex}`);
+        
+        container.innerHTML = ''; 
+
+        if (!deptId) {
+             container.innerHTML = '<p class="info-text">Pilih Dept ID untuk memuat daftar Role ID.</p>';
+             return;
+        }
+
+        const uniqueRoles = getUniqueRoles(deptId); 
+
+        if (uniqueRoles.length === 0) {
+             container.innerHTML = '<p class="info-text">Tidak ada Role ID unik yang terdaftar untuk Dept ID ini.</p>';
+             return;
+        }
+
+        // Generate Checklists
+        uniqueRoles.forEach(role => {
+            const isChecked = selectedRoles.includes(role.roleId);
+            
+            const entry = document.createElement('div');
+            entry.className = 'role-entry';
+            entry.innerHTML = `
+                <input type="checkbox" 
+                       id="check-${groupIndex}-${role.roleId}" 
+                       data-role-id="${role.roleId}"
+                       ${isChecked ? 'checked' : ''}
+                       ${isView ? 'disabled' : ''}>
+                <label for="check-${groupIndex}-${role.roleId}">
+                    <strong>Role ${role.roleId}</strong> (${role.count} User) 
+                    <span style="color: var(--info-text-color); margin-left: 10px;">(e.g., ${role.employeeNameSample})</span>
+                </label>
+            `;
+            container.appendChild(entry);
+        });
+    }
+    
+    // --- LOGIC MODAL POP-UP ACCESS SETTING (Sama) ---
+    var accessModal = document.getElementById("accessModal");
+    var accessModalTitle = document.getElementById("access-modal-title");
+    var accessActions = document.getElementById('access-actions');
+    var menuPathSelect = document.getElementById('menu-path-select');
+    var permNameInput = document.getElementById('perm-name-input');
+    var formInputs = document.querySelectorAll('#access-form input:not([type="hidden"]), #access-form select');
+
+    function setFormReadOnly(isView) {
+         formInputs.forEach(input => {
+             if (input.tagName === 'SELECT') {
+                  input.disabled = isView;
+             } else {
+                  input.readOnly = isView;
+             }
+        });
+    }
+    
+    function resetAndPopulateForm(isView, menuPath = '', permName = '') {
+        document.getElementById("access-form").reset();
+        setFormReadOnly(isView);
+        
+        const container = document.getElementById('dynamic-dept-container');
+        container.innerHTML = '';
+        deptGroupCounter = 0;
+        
+        document.querySelector('.btn-add-dept-id').style.display = isView ? 'none' : 'inline-block';
+
+        if (menuPath && permName) {
+            menuPathSelect.value = menuPath;
+            permNameInput.value = permName;
+
+            const key = `${menuPath}|${permName}`;
+            const existingAccess = existingAccessMap[key] || [];
+
+            if (existingAccess.length > 0) {
+                existingAccess.forEach(access => {
+                    addDynamicDeptGroup(access.deptId, access.selectedRoles, isView);
+                });
+            } else {
+                addDynamicDeptGroup('', [], isView);
+            }
+
+        } else {
+            addDynamicDeptGroup('', [], isView);
+        }
+    }
+    
+    function openAccessModal(mode, menuPath = '', permName = '') {
+        accessModal.style.display = "block";
+        accessModalTitle.textContent = mode === 'Create' ? 'Create New' : (mode === 'Edit' ? 'Edit Access Setting' : 'View Access Setting');
+
+        if (mode === 'Create') {
+            resetAndPopulateForm(false, '', '');
+            accessActions.style.display = 'block';
+        } else if (mode === 'Edit') {
+            resetAndPopulateForm(false, menuPath, permName);
+            accessActions.style.display = 'block';
+        } else if (mode === 'View') {
+            resetAndPopulateForm(true, menuPath, permName);
+            accessActions.style.display = 'none';
+        }
+    }
+
+    function closeAccessModal() {
+        accessModal.style.display = "none";
+        const masterMenu = document.getElementById('master-menu');
+        if (masterMenu.classList.contains('dropdown-open')) {
+            masterMenu.classList.remove('dropdown-open');
+        }
+    }
+
+    function handleAccessReset() {
+        alert('Aksi: Reset Form Access Setting');
+        resetAndPopulateForm(false, '', ''); 
+    }
+
+    function handleAccessSave() {
+        const menuPath = menuPathSelect.value;
+        const permName = permNameInput.value;
+        const allDeptAccess = [];
+        let isValid = true;
+
+        document.querySelectorAll('.dynamic-dept-group').forEach(group => {
+            const deptSelect = group.querySelector('select');
+            const deptId = deptSelect.value;
+            const selectedRoles = [];
+
+            group.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                selectedRoles.push(cb.getAttribute('data-role-id'));
+            });
+
+            if (!deptId) {
+                isValid = false;
+            }
+            
+            allDeptAccess.push({ deptId: deptId, selectedRoles: selectedRoles });
+        });
+
+        if (!isValid || !menuPath || !permName || allDeptAccess.length === 0) {
+             alert("ERROR: Pastikan Menu Path, Permission Name terisi, dan setiap Dept ID dipilih.");
+             return;
+        }
+
+        alert(`Aksi: Menyimpan ${allDeptAccess.length} Department Access untuk Permission '${permName}'.`);
+        console.log("Access Configuration:", { menuPath: menuPath, permissionName: permName, access: allDeptAccess });
+        closeAccessModal();
+    }
+
+    window.onclick = function(event) {
+        if (event.target == accessModal) {
+            closeAccessModal();
+        }
+    }
+    
+    window.onload = function() {
+        const masterMenu = document.getElementById('master-menu');
+        if (masterMenu.classList.contains('dropdown-open')) {
+             masterMenu.classList.remove('dropdown-open');
+        }
+    };
+</script>
+
+</body>
+</html>

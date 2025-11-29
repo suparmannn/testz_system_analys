@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Registration - Sistem Modern</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+   <style>
+    /* Definisi Warna */
+    :root {
+        --dark-navy: #192a56; 
+        --light-blue: #00bfff;
+        --dark-blue-accent: #000080; 
+        --red-action: #e74c3c; 
+        --green-action: #2ecc71; 
+        --reset-form-color: #fce4ec; 
+        --reset-form-text: #c2185b; 
+        --primary-text: #2c3e50; 
+        --shadow-light: rgba(0, 0, 0, 0.08);
+        --info-text-color: #7f8c8d; 
+        --tab-color: #f1f1f1;
+    }
+
+    /* --- Global & Layout --- */
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; min-height: 100vh; background-color: #ecf0f1; }
+    a { text-decoration: none; }
+
+    /* --- 1. SIDEBAR (NAVIGASI KIRI) --- */
+    .sidebar { width: 260px; background-color: var(--dark-navy); color: white; box-shadow: 4px 0 15px var(--shadow-light); flex-shrink: 0; overflow-y: auto; }
+    .sidebar-logo { height: 60px; background-color: var(--light-blue); display: flex; align-items: center; padding: 0 20px; font-size: 1.5em; font-weight: 700; text-transform: uppercase; color: white; margin-bottom: 10px; }
+    .menu-list { list-style-type: none; padding: 0; margin: 0; }
+    .menu-list li a, .menu-list .dropdown-toggle { display: flex; align-items: center; color: #ffffff; padding: 12px 20px; cursor: pointer; font-size: 0.95em; transition: background-color 0.2s, color 0.2s; }
+    .menu-list li a i, .menu-list .dropdown-toggle i { margin-right: 15px; width: 20px; }
+    .menu-list li a:hover, .menu-list .dropdown-toggle:hover { background-color: #2c3e50; color: #f1f1f1; }
+    
+    .dropdown-content { background-color: #1c3150; display: block; list-style: none; padding: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+    .dropdown-open .dropdown-content { display: block; } 
+    .dropdown-content a { padding: 10px 20px 10px 55px !important; }
+    .dropdown-content a:hover { background-color: #34495e; }
+
+    /* Menu Aktif */
+    .dropdown-content a.active-sub {
+        background-color: #2c3e50;
+        color: white;
+        font-weight: 600;
+        box-shadow: inset 5px 0 0 var(--light-blue);
+        padding-left: 50px !important;
+    }
+
+    /* --- 2. KONTEN UTAMA & TOMBOL --- */
+    .main-content { flex-grow: 1; padding: 40px; }
+    .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .content-header h2 { margin: 0; color: var(--primary-text); font-weight: 600; }
+    .btn-base { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+    .btn-base:hover { transform: translateY(-1px); box-shadow: 0 2px 5px var(--shadow-light); }
+    .btn-export { background-color: #34495e; color: white; }
+    .btn-create-dept { background-color: var(--dark-blue-accent); color: white; }
+    .btn-add-new { background-color: var(--light-blue); color: var(--dark-navy); margin-bottom: 15px;}
+    .btn-add-new:hover { background-color: #00a0e0; }
+
+    /* --- 3. STYLING TABEL EMPLOYEE --- */
+    .data-table-container { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px var(--shadow-light); }
+    .table-controls { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 15px; font-size: 0.9em; color: var(--info-text-color); }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+
+/* Tentukan lebar kolom Employee Table (10 kolom) */
+table th:nth-child(1), table td:nth-child(1) { width: 8%; padding-left: 15px; }  /* Action */
+table th:nth-child(2), table td:nth-child(2) { width: 15%; padding-left: 15px; } /* Name */
+table th:nth-child(3), table td:nth-child(3) { width: 10%; padding-left: 15px; } /* Departement */
+table th:nth-child(4), table td:nth-child(4) { width: 10%; padding-left: 15px; } /* Position */
+table th:nth-child(5), table td:nth-child(5) { width: 12%; padding-left: 15px; } /* Level Position */
+table th:nth-child(6), table td:nth-child(6) { width: 12%; padding-left: 15px; } /* Category */
+table th:nth-child(7), table td:nth-child(7) { width: 8%; padding-left: 15px; }  /* Role ID */
+table th:nth-child(8), table td:nth-child(8) { width: 10%; padding-left: 15px; } /* Status Employee */
+table th:nth-child(9), table td:nth-child(9) { width: 15%; padding-left: 15px; } /* Entry Date */
+
+table thead th { background-color: #f9fbfd; color: var(--primary-text); font-weight: 700; font-size: 0.8em; border-bottom: 2px solid #ecf0f1; }
+table tbody td { padding: 12px 15px; border-bottom: 1px solid #ecf0f1; font-size: 0.85em; } /* Sedikit dikecilkan */
+/* ... (kode CSS lainnya tetap sama) ... */
+    
+    table th:nth-child(1), table td:nth-child(1) { width: 10%; padding-left: 15px; } 
+    table th:nth-child(2), table td:nth-child(2) { width: 15%; padding-left: 15px; } 
+    /* ... Tambahkan lebar kolom lainnya di sini jika diperlukan ... */
+    
+    table thead th { background-color: #f9fbfd; color: var(--primary-text); font-weight: 700; font-size: 0.85em; border-bottom: 2px solid #ecf0f1; }
+    table tbody td { padding: 12px 15px; border-bottom: 1px solid #ecf0f1; font-size: 0.9em; }
+
+    /* Pagination & Buttons (Sama) */
+    .pagination a, .pagination span { border-radius: 4px; padding: 6px 10px; }
+    .pagination span.active { background-color: var(--dark-blue-accent); color: white; border-color: var(--dark-blue-accent); font-weight: 600; }
+
+    /* --- 4. MODAL POP-UP EMPLOYEE (Large Modal) --- */
+    .modal-employee { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+
+    .modal-content-lg {
+        background-color: #fefefe;
+        margin: 3% auto; 
+        padding: 30px;
+        width: 70%; 
+        max-height: 95vh;
+        overflow-y: auto;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        animation-name: animatetop;
+        animation-duration: 0.4s;
+    }
+
+    /* --- TAB NAVIGATION CSS --- */
+    .tab-buttons { display: flex; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
+    .tab-button {
+        padding: 10px 20px; border: none; background-color: transparent;
+        font-weight: 600; color: var(--primary-text); transition: border-bottom 0.2s;
+        border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .tab-button.active { border-bottom: 2px solid var(--dark-blue-accent); color: var(--dark-blue-accent); }
+    .tab-content { display: none; padding: 15px 0; }
+    .tab-content.active { display: block; }
+    
+    /* --- FORM STYLING KHUSUS EMPLOYEE --- */
+    .form-group { margin-bottom: 15px; display: flex; flex-wrap: wrap; }
+    .form-column-left { width: 50%; padding-right: 20px; box-sizing: border-box; }
+    .form-column-right { width: 50%; padding-left: 20px; box-sizing: border-box; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary-text); width: 100%; }
+    .form-group input:not([type="radio"]):not([type="file"]), .form-group select, .form-group textarea {
+        width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; 
+        box-sizing: border-box; font-size: 1em;
+    }
+    .radio-group label { display: inline-block; font-weight: normal; margin-right: 15px; }
+
+    /* Image Preview */
+    .photo-container {
+        width: 100%; text-align: center; margin-bottom: 20px; border: 1px solid #ddd;
+        padding: 10px; border-radius: 8px; background-color: #f9f9f9;
+    }
+    .employee-photo {
+        width: 150px; height: 150px; border-radius: 50%; object-fit: cover;
+        border: 3px solid var(--light-blue); margin: 0 auto 10px auto; display: block;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Repeating Form Styling */
+    .repeating-section { border: 1px solid #ddd; padding: 15px; border-radius: 6px; margin-bottom: 15px; position: relative; }
+    .repeating-section h4 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 5px; color: var(--dark-blue-accent); }
+    .btn-remove { position: absolute; top: 10px; right: 10px; color: var(--red-action); cursor: pointer; }
+    
+    .btn-save { background-color: var(--green-action); color: white; padding: 10px 20px; border-radius: 6px;}
+    .btn-reset { background-color: var(--reset-form-color); color: var(--reset-form-text); padding: 10px 20px; border-radius: 6px;}
+    .close-btn { color: #aaa; float: right; font-size: 32px; font-weight: bold; }
+    .close-btn:hover, .close-btn:focus { color: var(--red-action); cursor: pointer; }
+
+    /* --- ATURAN PENTING READONLY/DISABLED --- */
+
+    /* 1. Gaya Field Readonly/Disabled */
+    .modal-content-lg input[disabled],
+    .modal-content-lg select[disabled],
+    .modal-content-lg textarea[disabled],
+    .modal-content-lg input[readonly],
+    .modal-content-lg textarea[readonly] { 
+        background-color: #f0f0f0 !important;
+        color: #555 !important;
+        cursor: not-allowed !important;
+    }
+
+    /* 2. Memblokir Interaksi Input/Teks */
+    .modal-content-lg input[readonly],
+    .modal-content-lg textarea[readonly] {
+        pointer-events: none !important; 
+    }
+
+    /* 3. Memblokir Interaksi Dropdown/Select */
+    .modal-content-lg select[disabled] {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        pointer-events: none !important;
+    }
+
+    /* 4. Menyembunyikan Indikator Date Picker */
+    .modal-content-lg input[readonly][type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+    }
+
+    /* 5. Menyembunyikan Tombol Aksi */
+    #employee-actions.hidden-view {
+        display: none !important;
+    }
+</style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            MDEV.
+        </div>
+        
+        <ul class="menu-list">
+            <li><a href="#" onclick="alert('Navigasi ke Dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            
+            <li class="dropdown dropdown-open" id="master-menu">
+                <div class="dropdown-toggle" onclick="toggleMenu('master-menu')"><i class="fas fa-cogs"></i> Master &#9662;</div> 
+                <ul class="dropdown-content">
+                    <li><a href="index.html" id="link-department">Department</a></li>
+                    <li><a href="employee.registration.html" id="link-employee" class="active-sub">Employee Registration</a></li>
+                    <li><a href="mutation_employee.html" id="link-mutation">Mutation Employee</a></li>
+                   <li><a href="user_account.html" id="link-user">User Account</a></li>
+                </ul>
+            </li>
+            
+            <li><a href="access_setting.html" id="link-access-setting"><i class="fas fa-lock"></i> Access Setting</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div id="employee-list-page" style="display: block;">
+            <div class="content-header">
+                <h2>Manage Master Employee Registration</h2>
+                <button class="btn-base btn-export" onclick="alert('Aksi: Export data Employee ke Excel')"><i class="fas fa-file-excel"></i> Export Excel</button>
+            </div>
+            
+            <div class="data-table-container">
+                <h3>List Table Of Master Employee Registration</h3>
+                
+                <div class="table-controls">
+                    <span>Showing data 1 to 10 of 100 results</span>
+                    <div style="display: flex; align-items: center;">
+                        <label for="show-row">Show row:</label>
+                        <select id="show-row">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                </div>
+
+               <table>
+    <thead>
+        <tr>
+            <th style="width: 8%;">Action</th>
+            <th style="width: 15%;">Name</th>
+            <th style="width: 10%;">Departement</th>
+            <th style="width: 10%;">Position</th>
+            <th style="width: 12%;">Level Position</th>
+            <th style="width: 12%;">Category</th>
+            <th style="width: 8%;">Role ID</th>
+            <th style="width: 10%;">Status Employee</th>
+            <th style="width: 15%;">Entry Date</th>
+        </tr>
+        <tr class="search-row">
+            <th></th>
+            <th><input type="text" placeholder="Name"></th>
+            <th><input type="text" placeholder="Dept"></th>
+            <th><input type="text" placeholder="Position"></th>
+            <th><input type="text" placeholder="Level"></th>
+            <th><input type="text" placeholder="Category"></th>
+            <th><input type="text" placeholder="Role ID"></th>
+            <th><input type="text" placeholder="Status"></th>
+            <th><input type="text" placeholder="Date"></th> 
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="#" title="View" onclick="openEmployeeModal('View', 'EMP-001')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                <a href="#" title="Edit" onclick="openEmployeeModal('Edit', 'EMP-001')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                <a href="#" title="Delete" onclick="alert('Aksi: Hapus EMP-001')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+            </td>
+            <td>John Doe</td>
+            <td>HR & GA</td>
+            <td>Staff</td>
+            <td>Staff HR</td>
+            <td>Management Office</td>
+            <td>60</td>
+            <td>Active</td>
+            <td>2023-01-15</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="#" title="View" onclick="openEmployeeModal('View', 'EMP-002')"><i class="fas fa-eye" style="color: #007bff; margin-right: 5px;"></i></a>
+                <a href="#" title="Edit" onclick="openEmployeeModal('Edit', 'EMP-002')"><i class="fas fa-edit" style="color: var(--green-action); margin-right: 5px;"></i></a>
+                <a href="#" title="Delete" onclick="alert('Aksi: Hapus EMP-002')"><i class="fas fa-trash-alt" style="color: var(--red-action);"></i></a>
+            </td>
+            <td>Ling Ling</td>
+            <td>Finance</td>
+            <td>Staff</td>
+            <td>Admin Finance</td>
+            <td>Management Office</td>
+            <td>2</td>
+            <td>Active</td>
+            <td>2023-01-15</td>
+        </tr>
+    </tbody>
+</table>
+                
+                <div style="margin-top: 15px; display: flex; justify-content: flex-end;">
+                    <div class="pagination">
+                        <span onclick="alert('Navigasi: Halaman sebelumnya')">&lt;</span>
+                        <span class="active">1</span>
+                        <a href="#" onclick="alert('Navigasi: Halaman 2')">2</a>
+                        <a href="#" onclick="alert('Navigasi: Halaman 3')">3</a>
+                        <a href="#" onclick="alert('Navigasi: Halaman selanjutnya')">&gt;</a>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 20px;">
+                    <button class="btn-base btn-create-dept" onclick="openEmployeeModal('Create')">
+                        <i class="fas fa-plus"></i> Creat Employee
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="employeeModal" class="modal-employee">
+        <div class="modal-content-lg">
+            <span class="close-btn" onclick="closeEmployeeModal()">&times;</span>
+            
+            <h2><span id="employee-modal-title">Create New</span> Employee Registration</h2>
+            <hr>
+            
+            <form id="employee-form" onsubmit="return false;">
+                
+                <div class="tab-buttons">
+                    <button type="button" class="tab-button active" onclick="openTab(event, 'employee-data')">Employee Data</button>
+                    <button type="button" class="tab-button" onclick="openTab(event, 'formal-education')">Formal Education</button>
+                    <button type="button" class="tab-button" onclick="openTab(event, 'work-experience')">Work Experience</button>
+                </div>
+
+                <div id="employee-data" class="tab-content active">
+    <h3>Employee Data (Personal & Job)</h3>
+    <div class="form-group">
+        
+        <div class="form-column-left">
+            <label>Name:</label><input type="text" id="emp-name" placeholder="Input text by user">
+            <label>Date Of Entry:</label><input type="date">
+            <label>Department:</label>
+            <select><option value="">Select Department</option><option>HR & GA</option></select>
+            <label>Position:</label><select><option value="">Select Position</option></select>
+            <label>Level Position:</label><select>
+                <option>Operator</option><option>Staff</option><option>Lead</option>
+                <option>SPV</option><option>Manager</option><option>Director</option>
+            </select>
+            <label>Category:</label><select>
+                <option>Management Office</option><option>Production</option>
+            </select>
+            <label>Name Of Supervisor:</label><select>
+                <option>Select Supervisor (SPV Level)</option>
+            </select>
+            <label>Address:</label><textarea placeholder="Input text by user"></textarea>
+            <label>City:</label><input type="text">
+            <label>Province:</label><select><option value="">Select Province</option></select>
+            
+            <label>Gender:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="gender" value="Man" checked> Man</label>
+                <label><input type="radio" name="gender" value="Woman"> Woman</label>
+            </div>
+            <label>Status:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="marital_status" value="Married" checked> Married</label>
+                <label><input type="radio" name="marital_status" value="Not Married"> Not Married</label>
+            </div>
+            <label>Status Employee:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="employee_status" value="active" checked> Active</label>
+                <label><input type="radio" name="employee_status" value="not active"> Not Active</label>
+            </div>
+        </div>
+
+        <div class="form-column-right">
+            
+            <div class="photo-container">
+                <img id="employee-photo-preview" class="employee-photo" src="https://via.placeholder.com/150?text=Employee+Photo" alt="Employee Photo">
+                <p style="margin: 0; font-size: 0.9em; color: var(--primary-text);">Photo Preview (Max 1MB)</p>
+            </div>
+            <label>Place Of Birth:</label><input type="text">
+            <label>Date/Month/Year Of Birth:</label><input type="date">
+            <label>Cell Phone Number:</label><input type="number">
+            <label>Email:</label><input type="email">
+            <label>KTP Number:</label><input type="number">
+            <label>Passport Number:</label><input type="number">
+            <label>NPWP Number:</label><input type="number">
+            <label>Upload NPWP Photo:</label><input type="file" accept="image/*">
+            <label>Bank:</label><input type="text">
+            <label>Account Number:</label><input type="number">
+            <label>Photo Of Bank Account:</label><input type="file" accept=".pdf, .jpg, .png">
+            <label>Employee Identification Number:</label><input type="text">
+            <label>T-Shirt Size:</label><select>
+                <option>S</option><option>M</option><option>L</option>
+                <option>XL</option><option>XXL</option><option>XXXL (Bigger Size)</option>
+            </select>
+            <label>Photo (Employee) [Upload Baru]:</label><input type="file" accept="image/*">
+            <label>Role_id:</label><input type="text" placeholder="Input by user">
+        </div>
+    </div>
+</div>
+                <div id="formal-education" class="tab-content">
+                    <h3>Formal Education</h3>
+                    <div id="education-container">
+                        <div class="repeating-section" id="education-block-1">
+                            <i class="fas fa-times btn-remove" onclick="removeRepeatingForm('education-block-1')"></i>
+                            <h4>Education #1</h4>
+                            <div class="form-group">
+                                <div class="form-column">
+                                    <label>Institut name:</label><input type="text">
+                                    <label>Major:</label><input type="text">
+                                </div>
+                                <div class="form-column">
+                                    <label>From:</label><input type="date">
+                                    <label>To:</label><input type="date">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-base btn-add-new" onclick="addRepeatingForm('education')"><i class="fas fa-plus"></i> Add New</button>
+                </div>
+
+                <div id="work-experience" class="tab-content">
+                    <h3>Work Experience</h3>
+                    <div id="work-container">
+                        <div class="repeating-section" id="work-block-1">
+                            <i class="fas fa-times btn-remove" onclick="removeRepeatingForm('work-block-1')"></i>
+                            <h4>Work Experience #1</h4>
+                            <div class="form-group">
+                                <div class="form-column">
+                                    <label>Company name:</label><input type="text">
+                                    <label>From:</label><input type="date">
+                                </div>
+                                <div class="form-column">
+                                    <label>To:</label><input type="date">
+                                    <label>Job Description:</label><textarea></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-base btn-add-new" onclick="addRepeatingForm('work')"><i class="fas fa-plus"></i> Add New</button>
+                </div>
+
+                <div style="margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; text-align: right;">
+                    <button type="submit" class="btn-base btn-save" onclick="alert('Aksi: Menyimpan data Employee'); closeEmployeeModal(); return false;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button type="reset" class="btn-base btn-reset" onclick="alert('Aksi: Reset seluruh Form Employee')">
+                        Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+    // --- LOGIC MENU DROPDOWN (Sama) ---
+    function toggleMenu(id) {
+        const menu = document.getElementById(id);
+        menu.classList.toggle('dropdown-open');
+    }
+
+    // --- LOGIC MODAL POP-UP EMPLOYEE ---
+    var employeeModal = document.getElementById("employeeModal");
+    var employeeModalTitle = document.getElementById("employee-modal-title");
+    var employeeForm = document.getElementById('employee-form');
+    var employeeActions = document.getElementById('employee-actions');
+    var formInputs = employeeForm.querySelectorAll('input:not([type="hidden"]), select, textarea');
+    
+    // Fungsi baru untuk mengatur status Readonly/Disabled secara Komprehensif
+    function setFormReadonly(isView) {
+        formInputs.forEach(input => {
+            const isSelectOrRadio = input.tagName === 'SELECT' || input.type === 'radio';
+            
+            if (isView) {
+                // Mode View: Nonaktifkan interaksi
+                if (isSelectOrRadio) {
+                    input.disabled = true; 
+                } else {
+                    input.readOnly = true; 
+                }
+                // Sembunyikan input file dan tombol add/remove repeating form
+                if (input.type === 'file') {
+                    input.style.display = 'none';
+                }
+            } else {
+                // Mode Edit/Create: Aktifkan interaksi
+                input.readOnly = false;
+                input.disabled = false;
+                if (input.type === 'file') {
+                    input.style.display = 'block';
+                }
+            }
+        });
+        
+        // Sembunyikan/Tampilkan tombol Add New/Remove untuk repeating forms
+        const addButtons = document.querySelectorAll('.btn-add-new, .btn-remove');
+        addButtons.forEach(btn => {
+            btn.style.display = isView ? 'none' : 'inline-block';
+        });
+    }
+
+    function openEmployeeModal(mode, id = '') {
+        employeeModal.style.display = "block";
+        employeeModalTitle.textContent = mode === 'Create' ? 'Create New' : (mode === 'Edit' ? 'Edit Employee: ' + id : 'View Employee Detail: ' + id);
+        
+        // Reset state
+        employeeForm.reset(); 
+        employeeActions.classList.remove('hidden-view');
+        setFormReadonly(false); // Aktifkan semua field secara default
+        
+        // Logika untuk mode VIEW
+        if (mode === 'View') {
+             setFormReadonly(true); // NON-AKTIFKAN SEMUA INPUT
+             employeeActions.classList.add('hidden-view'); // Sembunyikan tombol Save/Reset
+             
+             // --- Simulasi Pengisian Data View ---
+             // Gunakan nilai sebenarnya untuk input teks saat mode View
+             document.getElementById('emp-name').value = "Budi Hartono"; 
+             document.querySelector('input[name="gender"][value="Man"]').checked = true;
+             document.getElementById('employee-photo-preview').src = "https://via.placeholder.com/150?text=Budi+Foto"; 
+             
+        } else if (mode === 'Edit') {
+             // Mode Edit: Aktifkan input dan tampilkan tombol aksi
+             setFormReadonly(false);
+             document.getElementById('emp-name').value = "Siti Aisyah";
+        }
+    }
+
+    function closeEmployeeModal() {
+        employeeModal.style.display = "none";
+        employeeForm.reset(); 
+        employeeActions.classList.remove('hidden-view'); 
+        setFormReadonly(false);
+        openTab(null, 'employee-data');
+    }
+
+    window.onclick = function(event) {
+        if (event.target == employeeModal) {
+            closeEmployeeModal();
+        }
+    }
+    
+    // --- LOGIC TAB NAVIGATION (Sama) ---
+    function openTab(evt, tabName) {
+        let i, tabcontent, tabbuttons;
+        
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove('active');
+        }
+
+        tabbuttons = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tabbuttons.length; i++) {
+            tabbuttons[i].classList.remove('active');
+        }
+
+        document.getElementById(tabName).classList.add('active');
+        if (evt) {
+             evt.currentTarget.classList.add('active');
+        } else {
+             document.querySelector('.tab-buttons .tab-button').classList.add('active');
+        }
+    }
+    
+    // --- LOGIC REPEATING FORMS (Sama) ---
+    let eduCount = 1;
+    let workCount = 1;
+
+    function addRepeatingForm(type) {
+        // ... (Logika penambahan form harus tetap menggunakan setFormReadonly(false) jika ada form yang aktif) ...
+        let containerId, currentCount, newCount, title, content;
+        
+        if (type === 'education') {
+            containerId = 'education-container';
+            eduCount++;
+            newCount = eduCount;
+            title = `Education #${newCount}`;
+            content = `
+                <div class="form-group">
+                    <div class="form-column-left">
+                        <label>Institut name:</label><input type="text">
+                        <label>Major:</label><input type="text">
+                    </div>
+                    <div class="form-column-right">
+                        <label>From:</label><input type="date">
+                        <label>To:</label><input type="date">
+                    </div>
+                </div>
+            `;
+        } else if (type === 'work') {
+            containerId = 'work-container';
+            workCount++;
+            newCount = workCount;
+            title = `Work Experience #${newCount}`;
+            content = `
+                <div class="form-group">
+                    <div class="form-column-left">
+                        <label>Company name:</label><input type="text">
+                        <label>From:</label><input type="date">
+                    </div>
+                    <div class="form-column-right">
+                        <label>To:</label><input type="date">
+                        <label>Job Description:</label><textarea></textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        const newBlock = document.createElement('div');
+        newBlock.className = 'repeating-section';
+        newBlock.id = `${type}-block-${newCount}`;
+        newBlock.innerHTML = `
+            <i class="fas fa-times btn-remove" onclick="removeRepeatingForm('${type}-block-${newCount}')"></i>
+            <h4>${title}</h4>
+            ${content}
+        `;
+        document.getElementById(containerId).appendChild(newBlock);
+    }
+
+    function removeRepeatingForm(id) {
+        document.getElementById(id).remove();
+    }
+
+    // Set default state on load
+    window.onload = function() {
+        openTab(null, 'employee-data');
+    };
+</script>
+</body>
+</html>
